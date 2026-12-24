@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{app.title}">Campus Lost and Found</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS / LOST &amp; FOUND</div>
+            <h1 th:text="${editing} ? #{page.title.edit} : #{page.title.new}">Item Form</h1>
+            <p class="subtitle" th:text="#{app.subtitle}">Multilingual Campus Lost and Found Platform</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/items}" th:text="#{action.back}">Back to List</a>
+    </div>
+
+    <form class="panel form-card" th:action="${formAction}" th:object="${itemForm}" method="post">
+
+        <div class="field">
+            <label th:for="itemName" th:text="#{form.itemName}">Item Name</label>
+            <input type="text" th:field="*{itemName}" maxlength="80"
+                   th:classappend="${#fields.hasErrors('itemName')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('itemName')}" th:errors="*{itemName}"></span>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label th:for="category" th:text="#{form.category}">Category</label>
+                <select th:field="*{category}"
+                        th:classappend="${#fields.hasErrors('category')} ? 'invalid' : ''">
+                    <option value="" th:text="#{form.select}">Please select</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}"
+                            th:text="${@i18n.category(cat)}"></option>
+                </select>
+                <span class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+            </div>
+
+            <div class="field">
+                <label th:for="status" th:text="#{form.status}">Status</label>
+                <select th:field="*{status}"
+                        th:classappend="${#fields.hasErrors('status')} ? 'invalid' : ''">
+                    <option value="" th:text="#{form.select}">Please select</option>
+                    <option th:each="s : ${statuses}" th:value="${s}"
+                            th:text="${@i18n.status(s)}"></option>
+                </select>
+                <span class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label th:for="location" th:text="#{form.location}">Location</label>
+                <input type="text" th:field="*{location}" maxlength="120"
+                       th:classappend="${#fields.hasErrors('location')} ? 'invalid' : ''"/>
+                <span class="error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></span>
+            </div>
+
+            <div class="field">
+                <label th:for="foundDate" th:text="#{form.foundDate}">Date</label>
+                <input type="date" th:field="*{foundDate}"
+                       th:classappend="${#fields.hasErrors('foundDate')} ? 'invalid' : ''"/>
+                <span class="error" th:if="${#fields.hasErrors('foundDate')}" th:errors="*{foundDate}"></span>
+            </div>
+        </div>
+
+        <div class="field-triple">
+            <div class="field">
+                <label th:for="floor" th:text="#{form.floor}">Floor / Area</label>
+                <input type="text" th:field="*{floor}" maxlength="60"
+                       th:classappend="${#fields.hasErrors('floor')} ? 'invalid' : ''"/>
+                <span class="error" th:if="${#fields.hasErrors('floor')}" th:errors="*{floor}"></span>
+            </div>
+            <div class="field">
+                <label th:for="rowNo" th:text="#{form.rowNo}">Row</label>
+                <input type="text" th:field="*{rowNo}" maxlength="20"
+                       th:classappend="${#fields.hasErrors('rowNo')} ? 'invalid' : ''"/>
+                <span class="error" th:if="${#fields.hasErrors('rowNo')}" th:errors="*{rowNo}"></span>
+            </div>
+            <div class="field">
+                <label th:for="seatNo" th:text="#{form.seatNo}">Seat</label>
+                <input type="text" th:field="*{seatNo}" maxlength="20"
+                       th:classappend="${#fields.hasErrors('seatNo')} ? 'invalid' : ''"/>
+                <span class="error" th:if="${#fields.hasErrors('seatNo')}" th:errors="*{seatNo}"></span>
+            </div>
+        </div>
+        <p class="hint" th:text="#{form.hint.seat}">Optional. Fill these in to pin the item to an exact seat on the map.</p>
+
+        <div class="field">
+            <label th:for="contact" th:text="#{form.contact}">Contact</label>
+            <input type="text" th:field="*{contact}" maxlength="100"
+                   th:classappend="${#fields.hasErrors('contact')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}"></span>
+        </div>
+
+        <div class="field">
+            <label th:for="description" th:text="#{form.description}">Description</label>
+            <textarea th:field="*{description}" rows="4" maxlength="500"
+                      th:classappend="${#fields.hasErrors('description')} ? 'invalid' : ''"></textarea>
+            <span class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{action.save}">Save</button>
+            <a class="btn btn-ghost" th:href="@{/items}" th:text="#{action.cancel}">Cancel</a>
+        </div>
+    </form>
+
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

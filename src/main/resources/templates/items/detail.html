@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{app.title}">Campus Lost and Found</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow">
+
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS / LOST &amp; FOUND</div>
+            <h1 th:text="#{page.title.detail}">Item Details</h1>
+            <p class="subtitle" th:text="#{app.subtitle}">Multilingual Campus Lost and Found Platform</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/items}" th:text="#{action.back}">Back to List</a>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+
+    <section class="panel detail-card">
+        <dl class="detail-list">
+            <dt th:text="#{form.itemName}">Item Name</dt>
+            <dd>
+                <div class="item-cell">
+                    <span th:replace="~{fragments :: catIcon(${item.category})}"></span>
+                    <strong th:text="${item.itemName}"></strong>
+                </div>
+            </dd>
+
+            <dt th:text="#{form.category}">Category</dt>
+            <dd th:text="${@i18n.category(item.category)}"></dd>
+
+            <dt th:text="#{form.location}">Location</dt>
+            <dd class="location-cell" th:text="${item.location}"></dd>
+
+            <dt th:if="${item.floor != null or item.rowNo != null or item.seatNo != null}"
+                th:text="#{label.precise}">Precise location</dt>
+            <dd th:if="${item.floor != null or item.rowNo != null or item.seatNo != null}">
+                <span class="chip" th:if="${item.floor != null}" th:text="${item.floor}"></span>
+                <span class="chip" th:if="${item.rowNo != null}">
+                    <span th:text="${item.rowNo}"></span><small th:text="#{label.row.unit}"></small>
+                </span>
+                <span class="chip" th:if="${item.seatNo != null}">
+                    <span th:text="${item.seatNo}"></span><small th:text="#{label.seat.unit}"></small>
+                </span>
+            </dd>
+
+            <dt th:text="#{form.foundDate}">Date</dt>
+            <dd class="date-cell" th:text="${@i18n.formatDate(item.foundDate)}"></dd>
+
+            <dt th:text="#{form.contact}">Contact</dt>
+            <dd th:text="${item.contact}"></dd>
+
+            <dt th:text="#{form.status}">Status</dt>
+            <dd>
+                <span class="badge" th:class="|badge badge-${item.status.name().toLowerCase()}|"
+                      th:text="${@i18n.status(item.status)}"></span>
+            </dd>
+
+            <dt th:text="#{form.description}">Description</dt>
+            <dd th:text="${item.description}"></dd>
+
+            <dt th:if="${item.postedBy != null}" th:text="#{table.poster}">Posted by</dt>
+            <dd th:if="${item.postedBy != null}" th:text="${item.postedBy.displayNameOrUsername}"></dd>
+        </dl>
+
+        <div class="form-actions">
+            <a th:if="${canManage}" class="btn btn-primary"
+               th:href="@{/items/{id}/edit(id=${item.id})}" th:text="#{action.edit}">Edit</a>
+            <form th:if="${canManage}" class="inline-form" method="post"
+                  th:action="@{/items/{id}/delete(id=${item.id})}"
+                  th:onsubmit="|return confirm('#{action.confirmDelete}')|">
+                <button type="submit" class="btn btn-danger" th:text="#{action.delete}">Delete</button>
+            </form>
+            <a class="btn btn-ghost" th:href="@{/items}" th:text="#{action.cancel}">Cancel</a>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{auth.title.register}">Create account</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow auth-wrap">
+    <div class="page-head center">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS</div>
+            <h1 th:text="#{auth.title.register}">Create account</h1>
+            <p class="subtitle" th:text="#{auth.subtitle.register}">Join us</p>
+        </div>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+    <div class="flash flash-error" th:if="${registerError}" th:text="${registerError}"></div>
+
+    <form class="panel form-card auth-card" th:action="@{/register}" th:object="${registerForm}" method="post">
+        <div class="field">
+            <label th:for="username" th:text="#{auth.username}">Username</label>
+            <input id="username" type="text" th:field="*{username}" maxlength="30" autocomplete="username"
+                   th:classappend="${#fields.hasErrors('username')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <div class="field">
+            <label th:for="displayName" th:text="#{auth.displayName}">Display name</label>
+            <input id="displayName" type="text" th:field="*{displayName}" maxlength="30"
+                   th:classappend="${#fields.hasErrors('displayName')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
+        </div>
+
+        <div class="field">
+            <label th:for="password" th:text="#{auth.password}">Password</label>
+            <input id="password" type="password" th:field="*{password}" maxlength="40" autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('password')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{auth.register.submit}">Create account</button>
+        </div>
+
+        <p class="auth-switch">
+            <span th:text="#{auth.hasAccount}">Already registered?</span>
+            <a class="link" th:href="@{/login}" th:text="#{auth.goLogin}">Sign in</a>
+        </p>
+    </form>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

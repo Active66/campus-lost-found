@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{admin.users}">Users</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS</div>
+            <h1 th:text="#{admin.users}">Users</h1>
+            <p class="subtitle" th:text="#{admin.subtitle}">Admin console</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/admin}" th:text="#{admin.overview}">Overview</a>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2 th:text="#{admin.users}">Users</h2>
+            <span class="tag-count" th:text="${users.size()}">0</span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table admin-table">
+                <thead>
+                <tr>
+                    <th th:text="#{admin.username}">Username</th>
+                    <th th:text="#{admin.displayName}">Display name</th>
+                    <th th:text="#{admin.role}">Role</th>
+                    <th th:text="#{admin.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.displayNameOrUsername}"></td>
+                    <td>
+                        <span th:class="${user.admin} ? 'badge badge-admin' : 'badge badge-user'"
+                              th:text="${user.admin} ? #{admin.role.admin} : #{admin.role.user}"></span>
+                    </td>
+                    <td class="actions">
+                        <form class="inline-form" method="post"
+                              th:action="@{/admin/users/{id}/role(id=${user.id})}"
+                              th:onsubmit="|return confirm('#{admin.confirmRole}')|">
+                            <button type="submit" class="link"
+                                    th:text="${user.admin} ? #{admin.demote} : #{admin.promote}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

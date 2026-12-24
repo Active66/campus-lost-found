@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{admin.items}">Items</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS</div>
+            <h1 th:text="#{admin.items}">Items</h1>
+            <p class="subtitle" th:text="#{admin.subtitle}">Admin console</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/admin}" th:text="#{admin.overview}">Overview</a>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2 th:text="#{admin.items}">Items</h2>
+            <span class="tag-count" th:text="#{table.resultCount(${page.totalElements})}">0</span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{table.itemName}">Item</th>
+                    <th th:text="#{table.location}">Location</th>
+                    <th th:text="#{table.date}">Date</th>
+                    <th th:text="#{table.status}">Status</th>
+                    <th th:text="#{table.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${page.content}">
+                    <td>
+                        <div class="item-cell">
+                            <span th:replace="~{fragments :: catIcon(${item.category})}"></span>
+                            <a class="item-name" th:href="@{/items/{id}(id=${item.id})}" th:text="${item.itemName}"></a>
+                        </div>
+                    </td>
+                    <td class="location-cell" th:text="${item.location}"></td>
+                    <td class="date-cell" th:text="${@i18n.formatDate(item.foundDate)}"></td>
+                    <td>
+                        <span th:class="|badge badge-${item.status.name().toLowerCase()}|"
+                              th:text="${@i18n.status(item.status)}"></span>
+                    </td>
+                    <td class="actions">
+                        <a class="link" th:href="@{/items/{id}(id=${item.id})}" th:text="#{action.view}"></a>
+                        <form class="inline-form" method="post"
+                              th:action="@{/admin/items/{id}/delete(id=${item.id})}"
+                              th:onsubmit="|return confirm('#{action.confirmDelete}')|">
+                            <button type="submit" class="link link-danger" th:text="#{action.delete}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

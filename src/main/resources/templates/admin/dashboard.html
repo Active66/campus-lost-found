@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{admin.title}">Admin</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS</div>
+            <h1 th:text="#{admin.title}">Admin console</h1>
+            <p class="subtitle" th:text="#{admin.subtitle}">Manage users and items</p>
+        </div>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+
+    <div class="admin-toolbar">
+        <a class="btn btn-ghost" th:href="@{/admin/users}" th:text="#{admin.users}">Users</a>
+        <a class="btn btn-ghost" th:href="@{/admin/items}" th:text="#{admin.items}">Items</a>
+    </div>
+
+    <h2 class="section-title" th:text="#{admin.overview}">Overview</h2>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-num" th:text="${stats.users}">0</div>
+            <div class="stat-label" th:text="#{admin.userCount}">Users</div>
+        </div>
+        <div class="stat-card c-found">
+            <div class="stat-num" th:text="${stats.items}">0</div>
+            <div class="stat-label" th:text="#{admin.itemCount}">Items</div>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-head"><h2 th:text="#{admin.userList}">User list</h2></div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th th:text="#{admin.username}">Username</th>
+                    <th th:text="#{admin.displayName}">Display name</th>
+                    <th th:text="#{admin.role}">Role</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user, iter : ${users}">
+                    <td th:text="${iter.count}">1</td>
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.displayNameOrUsername}"></td>
+                    <td>
+                        <span th:class="${user.admin} ? 'badge badge-admin' : 'badge badge-user'"
+                              th:text="${user.admin} ? #{admin.role.admin} : #{admin.role.user}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

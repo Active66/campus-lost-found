@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{auth.title.login}">Sign in</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container narrow auth-wrap">
+    <div class="page-head center">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS</div>
+            <h1 th:text="#{auth.title.login}">Sign in</h1>
+            <p class="subtitle" th:text="#{auth.subtitle.login}">Welcome back</p>
+        </div>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+    <div class="flash flash-error" th:if="${loginError}" th:text="${loginError}"></div>
+
+    <form class="panel form-card auth-card" th:action="@{/login}" th:object="${loginForm}" method="post">
+        <input type="hidden" th:field="*{next}"/>
+
+        <div class="field">
+            <label th:for="username" th:text="#{auth.username}">Username</label>
+            <input id="username" type="text" th:field="*{username}" maxlength="40" autocomplete="username"
+                   th:classappend="${#fields.hasErrors('username')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <div class="field">
+            <label th:for="password" th:text="#{auth.password}">Password</label>
+            <input id="password" type="password" th:field="*{password}" maxlength="40" autocomplete="current-password"
+                   th:classappend="${#fields.hasErrors('password')} ? 'invalid' : ''"/>
+            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{auth.login.submit}">Sign in</button>
+        </div>
+
+        <p class="auth-switch">
+            <span th:text="#{auth.noAccount}">No account yet?</span>
+            <a class="link" th:href="@{/register}" th:text="#{auth.goRegister}">Sign up now</a>
+        </p>
+    </form>
+
+    <div class="panel demo-hint">
+        <div class="demo-title" th:text="#{auth.demo}">Demo accounts</div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

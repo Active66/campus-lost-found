@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: campus-lost-found
+
+  # 国际化资源：classpath:i18n/messages_zh_CN.properties / messages_en_US.properties
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
+  thymeleaf:
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+
+  # 默认使用内存 H2（开箱即用，无需安装 MySQL）。
+  # 需要连接 MySQL 时启用 application-mysql.yml：--spring.profiles.active=mysql
+  datasource:
+    url: jdbc:h2:mem:lostfound;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  servlet:
+    multipart:
+      max-file-size: 2MB
+
+  # 关闭静态资源缓存：避免重新打包后浏览器仍加载旧的 CSS/JS（Last-Modified 被 Maven 规范成 1980 年）
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+logging:
+  level:
+    org.hibernate.SQL: info
+    com.campus.lostfound: info

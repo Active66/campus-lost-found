@@ -1,0 +1,28 @@
+[Unit]
+Description=Campus Lost and Found (Spring Boot)
+# MariaDB 启动后再拉起应用（用的是 MariaDB，服务名是 mariadb）
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=simple
+# 建议用专用非 root 账号运行；若直接用自己的账号，改这一行即可
+User=campus
+Group=campus
+# 部署目录：jar、.env 都放在这里
+WorkingDirectory=/opt/campus-lost-found
+Environment="SPRING_PROFILES_ACTIVE=mysql"
+# 数据库连接等环境变量从 .env 读取（复制 deploy/env.example 得到）；- 表示缺失时不报错
+EnvironmentFile=-/opt/campus-lost-found/.env
+ExecStart=/usr/bin/java -jar /opt/campus-lost-found/campus-lost-found-1.0.0.jar
+# 143 = 128 + SIGTERM：Spring Boot 收到 SIGTERM 优雅退出，不算失败
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# 日志
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=campus-lost-found
+
+[Install]
+WantedBy=multi-user.target

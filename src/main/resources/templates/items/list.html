@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{app.title}">Campus Lost and Found</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=5)}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments :: header}"></div>
+
+<main class="container">
+
+    <div class="page-head">
+        <div>
+            <div class="eyebrow" th:text="#{app.eyebrow}">SMART CAMPUS / LOST &amp; FOUND</div>
+            <h1 th:text="#{page.title.list}">Lost and Found Items</h1>
+            <p class="subtitle" th:text="#{app.subtitle}">Multilingual Campus Lost and Found Platform</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/items/new}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span th:text="#{nav.create}">Post an Item</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="flash" th:if="${flashMessage}" th:text="${flashMessage}"></div>
+
+    <!-- 数据概览 -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-num" th:text="${stats.total}">0</div>
+            <div class="stat-label" th:text="#{stat.total}">Total records</div>
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+        </div>
+        <div class="stat-card c-lost">
+            <div class="stat-num" th:text="${stats.lost}">0</div>
+            <div class="stat-label" th:text="#{stat.lost}">Lost</div>
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+        </div>
+        <div class="stat-card c-found">
+            <div class="stat-num" th:text="${stats.found}">0</div>
+            <div class="stat-label" th:text="#{stat.found}">Found</div>
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></span>
+        </div>
+        <div class="stat-card c-claimed">
+            <div class="stat-num" th:text="${stats.claimed}">0</div>
+            <div class="stat-label" th:text="#{stat.claimed}">Claimed</div>
+            <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg></span>
+        </div>
+    </div>
+
+    <!-- 条件检索：关键字 + 类别 + 状态 -->
+    <section class="panel">
+        <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span th:text="#{search.title}">Search Filters</span>
+        </h2>
+        <form class="search-form" th:action="@{/items}" method="get">
+            <label class="sr-only" th:for="keyword" th:text="#{search.keyword}">Keyword</label>
+            <input id="keyword" type="text" name="keyword" th:value="${keyword}"
+                   th:placeholder="#{search.keyword.placeholder}"/>
+
+            <label class="sr-only" th:for="category" th:text="#{search.category}">Category</label>
+            <select id="category" name="category">
+                <option value="" th:text="#{search.all}">All</option>
+                <option th:each="cat : ${categories}" th:value="${cat}"
+                        th:text="${@i18n.category(cat)}"
+                        th:selected="${cat == category}"></option>
+            </select>
+
+            <label class="sr-only" th:for="status" th:text="#{search.status}">Status</label>
+            <select id="status" name="status">
+                <option value="" th:text="#{search.all}">All</option>
+                <option th:each="s : ${statuses}" th:value="${s}"
+                        th:text="${@i18n.status(s)}"
+                        th:selected="${s == status}"></option>
+            </select>
+
+            <label class="sr-only" th:for="size" th:text="#{pagination.size}">Page size</label>
+            <select id="size" name="size">
+                <option value="5"  th:selected="${size == 5}">5</option>
+                <option value="10" th:selected="${size == 10}">10</option>
+                <option value="20" th:selected="${size == 20}">20</option>
+            </select>
+
+            <button class="btn btn-primary" type="submit" th:text="#{search.submit}">Search</button>
+            <a class="btn btn-ghost" th:href="@{/items}" th:text="#{search.reset}">Reset</a>
+        </form>
+    </section>
+
+    <!-- 列表 -->
+    <section class="panel table-panel">
+        <div class="panel-head">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                <span th:text="#{page.title.list}">Lost and Found Items</span>
+            </h2>
+            <span class="tag-count" th:text="#{table.resultCount(${page.totalElements})}">0 records</span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{table.itemName}">Item Name</th>
+                    <th th:text="#{table.category}">Category</th>
+                    <th th:text="#{table.location}">Location</th>
+                    <th th:text="#{table.date}">Date</th>
+                    <th th:text="#{table.contact}">Contact</th>
+                    <th th:text="#{table.status}">Status</th>
+                    <th th:text="#{table.description}">Description</th>
+                    <th th:text="#{table.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${page.content}"
+                    th:with="canManage=${isAdmin or (currentUser != null and item.postedBy != null and item.postedBy.id == currentUser.id)}">
+                    <td>
+                        <div class="item-cell">
+                            <span th:replace="~{fragments :: catIcon(${item.category})}"></span>
+                            <a class="item-name" th:href="@{/items/{id}(id=${item.id})}" th:text="${item.itemName}"></a>
+                        </div>
+                    </td>
+                    <td th:text="${@i18n.category(item.category)}"></td>
+                    <td class="location-cell">
+                        <span th:text="${item.location}"></span>
+                        <span class="precise-inline"
+                              th:if="${item.floor != null or item.rowNo != null or item.seatNo != null}"
+                              th:text="${(item.floor != null ? item.floor + ' · ' : '')
+                                        + (item.rowNo != null ? item.rowNo + ' / ' : '')
+                                        + (item.seatNo != null ? item.seatNo : '')}"></span>
+                    </td>
+                    <td class="date-cell" th:text="${@i18n.formatDate(item.foundDate)}"></td>
+                    <td th:text="${item.contact}"></td>
+                    <td>
+                        <span class="badge" th:class="|badge badge-${item.status.name().toLowerCase()}|"
+                              th:text="${@i18n.status(item.status)}"></span>
+                    </td>
+                    <td class="desc-cell" th:text="${item.description}"></td>
+                    <td class="actions">
+                        <a class="link" th:href="@{/items/{id}(id=${item.id})}" th:text="#{action.view}"></a>
+                        <a th:if="${canManage}" class="link"
+                           th:href="@{/items/{id}/edit(id=${item.id})}" th:text="#{action.edit}"></a>
+                        <form th:if="${canManage}" class="inline-form" method="post"
+                              th:action="@{/items/{id}/delete(id=${item.id})}"
+                              th:onclick="|return confirm('#{action.confirmDelete}')|">
+                            <button type="submit" class="link link-danger" th:text="#{action.delete}"></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${page.content.isEmpty()}">
+                    <td class="empty" colspan="8" th:text="#{table.empty}">No records</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" th:if="${page.totalPages > 0}">
+            <a class="page-btn"
+               th:if="${page.hasPrevious()}"
+               th:href="@{/items(page=${page.number - 1}, size=${size}, keyword=${keyword}, category=${category}, status=${status})}"
+               th:text="#{pagination.prev}">Previous</a>
+
+            <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                  th:classappend="${i == page.number} ? 'current' : ''">
+                <a class="page-btn"
+                   th:href="@{/items(page=${i}, size=${size}, keyword=${keyword}, category=${category}, status=${status})}"
+                   th:text="${i + 1}"></a>
+            </span>
+
+            <a class="page-btn"
+               th:if="${page.hasNext()}"
+               th:href="@{/items(page=${page.number + 1}, size=${size}, keyword=${keyword}, category=${category}, status=${status})}"
+               th:text="#{pagination.next}">Next</a>
+
+            <span class="page-info"
+                  th:text="#{pagination.info(${page.number + 1}, ${page.totalPages}, ${page.totalElements})}"></span>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>
